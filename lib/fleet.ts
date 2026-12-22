@@ -1,18 +1,4 @@
-export type Rental = { start: string; renter: string; due: string };
-export type Car = {
-  id: string;
-  name: string;
-  plate: string;
-  photo: string;
-  rental: Rental | null;
-};
-export type Entry = Rental & { name: string; plate: string; end: string };
-export type Fleet = {
-  sample: boolean;
-  cars: Car[];
-  history: Entry[];
-  version: string;
-};
+import type { Change, Fleet } from "../src/types/fleet";
 export const sydneyDay = (ms = Date.now()) =>
   new Intl.DateTimeFormat("sv-SE", { timeZone: "Australia/Sydney" }).format(ms);
 export const format = (date: string, year = false) =>
@@ -23,15 +9,6 @@ export const format = (date: string, year = false) =>
     timeZone: "Australia/Sydney",
   }).format(new Date(date));
 export { createSampleFleet as example } from "./sample-data.ts";
-export type Change = {
-  action: "add" | "edit" | "rent" | "return" | "update" | "delete" | "clear";
-  id?: string;
-  name?: string;
-  plate?: string;
-  photo?: string;
-  renter?: string;
-  due?: string;
-};
 export class Invalid extends Error {}
 function clean(v: unknown, max: number, label: string) {
   if (v == null) return "";

@@ -1,19 +1,15 @@
+import type { HistoryPageProps } from "../types/components";
 import { useState } from "react";
 import { matches } from "../../lib/search";
 import { SearchBox } from "../components/search-box";
-import type { ReactNode } from "react";
 import { History } from "lucide-react";
-import { format, type Entry } from "../../lib/fleet";
+import { format } from "../../lib/fleet";
 import { Plate } from "../components/car-details";
 export function HistoryPage({
   entries,
   sampleNotice,
   onViewFleet,
-}: {
-  entries: Entry[];
-  sampleNotice: ReactNode;
-  onViewFleet: () => void;
-}) {
+}: HistoryPageProps) {
   const [search, setSearch] = useState("");
   const term = search.trim().toLowerCase();
   const records = entries.filter((entry) => matches(entry, term));

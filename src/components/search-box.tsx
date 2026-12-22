@@ -1,5 +1,6 @@
+import type { SearchBoxProps } from "../types/components";
 import { Search, X } from "lucide-react";
-export function SearchBox({ search, onChange: setSearch, history }: { search: string; onChange: (value: string) => void; history: boolean }) { return (<div className="search">
+export function SearchBox({ search, onChange: setSearch, history }: SearchBoxProps) { return (<div className="search">
       <Search size={18} />
       <input
         aria-label="Search cars"

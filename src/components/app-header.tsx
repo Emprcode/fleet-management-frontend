@@ -1,7 +1,8 @@
+import type { AppHeaderProps } from "../types/components";
 
 import { CarFront, History, CalendarDays } from "lucide-react";
-import { format, type Fleet } from "../../lib/fleet";
-export function AppHeader({ history, time, navigate }: { history: boolean; time: number; navigate: (history: boolean) => void }) { return (<header>
+import { format } from "../../lib/fleet";
+export function AppHeader({ history, time, navigate }: AppHeaderProps) { return (<header>
         <div className="wrap bar">
           <button className="brand" onClick={() => navigate(false)}>
             <img src="/favicon.svg" width="38" height="34" alt="" />

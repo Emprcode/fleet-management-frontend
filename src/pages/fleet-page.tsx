@@ -1,9 +1,8 @@
+import type { FleetPageProps } from "../types/components";
 import { useState } from "react";
 import { matches } from "../../lib/search";
 import { SearchBox } from "../components/search-box";
-import type { ReactNode } from "react";
 import { CarFront, Plus, LayoutGrid, List } from "lucide-react";
-import type { Car, Change } from "../../lib/fleet";
 import { CarCard } from "../components/car-card";
 const filters = ["All cars", "Available", "Rented"];
 export function FleetPage({
@@ -11,12 +10,7 @@ export function FleetPage({
   today,
   sampleNotice,
   onAction: open,
-}: {
-  cars: Car[];
-  today: string;
-  sampleNotice: ReactNode;
-  onAction: (action: Change["action"], car?: Car) => void;
-}) {
+}: FleetPageProps) {
   const [search, setSearch] = useState("");
   const [filter, setFilter] = useState(0);
   const [list, setList] = useState(false);

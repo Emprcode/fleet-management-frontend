@@ -1,6 +1,6 @@
+import type { CarProps, PictureProps, PlateProps } from "../types/components";
 import { CarFront } from "lucide-react";
-import type { Car } from "../../lib/fleet";
-export function Picture({ photo }: { photo: string }) {
+export function Picture({ photo }: PictureProps) {
   if (!photo)
     return (
       <span className="noPhoto">
@@ -24,14 +24,28 @@ export function Picture({ photo }: { photo: string }) {
   }
   return <img alt="" src={photo} />;
 }
-export function Plate({ text }: { text: string }) {
+export function Plate({ text }: PlateProps) {
   return <span className="plate">{text}</span>;
 }
-export function Status({ car }: { car: Car }) {
+export function Status({ car }: CarProps) {
   return (
     <span className={"status " + (car.rental ? "out" : "in")}>
       <i />
       {car.rental ? "Rented" : "Available"}
     </span>
+  );
+}
+
+export function CarSummary({ car }: CarProps) {
+  return (
+    <div className="summary">
+      <div className="mini">
+        <Picture photo={car.photo} />
+      </div>
+      <div>
+        <h2>{car.name}</h2>
+        <Plate text={car.plate} />
+      </div>
+    </div>
   );
 }

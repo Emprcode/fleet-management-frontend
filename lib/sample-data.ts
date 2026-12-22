@@ -1,6 +1,6 @@
-import type { Fleet } from "./fleet.ts";
+import type { Fleet, SampleCar } from "../src/types/fleet";
 import { sydneyDay } from "./fleet.ts";
-export const sampleCars: { name: string; plate: string; photo: string; rental?: { renter: string; startedDaysAgo: number; dueInDays: number } }[] = [
+export const sampleCars: SampleCar[] = [
   {
     "name": "Toyota Corolla",
     "plate": "EKT 42M",

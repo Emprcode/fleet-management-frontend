@@ -1,6 +1,8 @@
+import type { CarCardProps } from "../types/components";
+import type { Car, FleetAction } from "../types/fleet";
 import { useState, useEffect } from "react";
 import { CalendarDays, Ellipsis, Pencil, Trash2, KeyRound, RotateCcw, UserRound, CalendarClock, CircleCheck } from "lucide-react";
-import { format, type Car, type Change } from "../../lib/fleet";
+import { format } from "../../lib/fleet";
 import { Picture, Plate, Status } from "./car-details";
 function dueLabel(due: string, today: string) {
   if (!due) return "No due date";
@@ -11,9 +13,9 @@ function dueLabel(due: string, today: string) {
   );
 }
 
-export function CarCard({ car: c, today, onAction }: { car: Car; today: string; onAction: (action: Change["action"], car: Car) => void }) {
+export function CarCard({ car: c, today, onAction }: CarCardProps) {
 const [menu, setMenu] = useState("");
-function open(action: Change["action"], car: Car) { setMenu(""); onAction(action, car); }
+function open(action: FleetAction, car: Car) { setMenu(""); onAction(action, car); }
   useEffect(() => {
     if (!menu) return;
     const click = (e: MouseEvent) => {

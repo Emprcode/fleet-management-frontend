@@ -1,8 +1,10 @@
+import type { Change, Fleet } from "../types/fleet";
 import { useState, useEffect } from "react";
-import { apply, type Fleet, type Change } from "../../lib/fleet";
+import { apply } from "../../lib/fleet";
 // API integration: enable these imports and blocks when the backend is ready.
-// import { getFleet, addCar, updateCar, deleteCar, clearSampleData, type CarInput } from "../api/fleet";
-// import { createRental, updateRental, returnRental, type CreateRental } from "../api/rentals";
+// import type { CarInput, CreateRental } from "../types/api";
+// import { getFleet, addFleet, updateCar, deleteCar, clearSampleData } from "../api/fleet";
+// import { createRental, updateRental, returnRental } from "../api/rentals";
 const success = {
   add: "Car added",
   edit: "Car updated",
@@ -56,7 +58,7 @@ Each handler calls one API function. Await it in the event before closing a form
 and catch request errors there to keep the form open.
 
 const handleAddCar = (car: CarInput) => {
-  const updated = await addCar(car);
+  const updated = await addFleet(car);
   setFleet(updated);
   setTime(Date.now());
   setMessage("Car added");
