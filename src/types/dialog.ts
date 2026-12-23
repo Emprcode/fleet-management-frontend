@@ -21,7 +21,6 @@ export interface DialogProps extends Closeable {
 
 export interface FleetDialogProps extends Closeable {
   car?: Car;
-  sample: boolean;
   onSave: (input: CarDetails) => void | Promise<void>;
 }
 
@@ -31,10 +30,7 @@ export interface RentalDialogProps extends Closeable {
   onSave: (input: RentalInput) => void | Promise<void>;
 }
 
-export interface ConfirmationProps extends Closeable {
-  onConfirm: () => void | Promise<void>;
-}
-
-export interface CarConfirmationProps extends ConfirmationProps {
+export interface CarConfirmationProps extends Closeable {
   car: Car;
+  onConfirm: () => void | Promise<void>;
 }

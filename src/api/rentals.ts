@@ -1,29 +1,31 @@
-import type { Fleet } from "../types/fleet";
-import type { CreateRental, UpdateRental } from "../types/api";
+import { isAxiosError, type AxiosResponse } from "axios";
+import type { CreateRental, RentalResponse, UpdateRental } from "../types/api";
 import { api } from "./client";
 
-// Proposed backend endpoints; both return the complete updated Fleet.
-// The server must validate the customer/date and enforce car availability.
-export const createRental = async (rental: CreateRental): Promise<Fleet> => {
-  const { data } = await api.post<Fleet>("/rentals", rental);
-  return data;
-};
+async function readRental(request: Promise<AxiosResponse<RentalResponse>>) {
+  try {
+    const { data } = await request;
+    if (data.status !== "success" || !data.data?.id) {
+      throw new Error("The server did not confirm the rental.");
+    }
+    const { id, renter, startDate, dueDate, endDate } = data.data;
+    return { id, renter, start: startDate, due: dueDate?.slice(0, 10) ?? "", end: endDate };
+  } catch (error) {
+    if (isAxiosError(error) && typeof error.response?.data?.message === "string") {
+      throw new Error(error.response.data.message);
+    }
+    throw error;
+  }
+}
 
-export const returnRental = async (carId: string): Promise<Fleet> => {
-  const { data } = await api.post<Fleet>(
-    `/cars/${encodeURIComponent(carId)}/return`,
-  );
-  return data;
-};
+export function createRental(input: CreateRental) {
+  return readRental(api.post("/rentals", input));
+}
 
-// Updates the active rental for this car.
-export const updateRental = async (
-  carId: string,
-  rental: UpdateRental,
-): Promise<Fleet> => {
-  const { data } = await api.patch<Fleet>(
-    `/cars/${encodeURIComponent(carId)}/rental`,
-    rental,
-  );
-  return data;
-};
+export function updateRental(id: string, input: UpdateRental) {
+  return readRental(api.patch(`/rentals/${encodeURIComponent(id)}`, input));
+}
+
+export function returnRental(id: string) {
+  return readRental(api.post(`/rentals/${encodeURIComponent(id)}/return`));
+}

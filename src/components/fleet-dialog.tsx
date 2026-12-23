@@ -1,7 +1,6 @@
-import type { CarConfirmationProps, ConfirmationProps, FleetDialogProps } from "../types/dialog";
+import type { CarConfirmationProps, FleetDialogProps } from "../types/dialog";
 import { useRef, useState } from "react";
-import { Camera, ChevronDown, Info } from "lucide-react";
-import { sampleCars } from "../../lib/sample-data";
+import { Camera } from "lucide-react";
 import { CarSummary, Picture } from "./car-details";
 import { Dialog } from "./dialog";
 
@@ -27,7 +26,7 @@ async function processFile(f: File) {
   throw Error("Please choose a smaller photo.");
 }
 
-export function FleetDialog({ car: current, sample, onSave, onClose }: FleetDialogProps) {
+export function FleetDialog({ car: current, onSave, onClose }: FleetDialogProps) {
   const [photo, setPhoto] = useState(current?.photo || "");
   const [processing, setProcessing] = useState(false);
   const [error, setError] = useState("");
@@ -49,14 +48,6 @@ export function FleetDialog({ car: current, sample, onSave, onClose }: FleetDial
       onSubmit={saveCar}
       onClose={onClose}
     >
-      {sample && (
-        <p className="hint">
-          <Info size={17} />
-          {!current
-            ? "Your first car will replace all sample data."
-            : "This is a sample car. Adding your first car clears all sample data."}
-        </p>
-      )}
       <label>
         Car name
         <input
@@ -142,17 +133,6 @@ export function DeleteCarDialog({ car, onConfirm, onClose }: CarConfirmationProp
       <p>
         Remove this car from your fleet? Completed rentals will stay in
         your history.
-      </p>
-    </Dialog>
-  );
-}
-
-export function ClearSamplesDialog({ onConfirm, onClose }: ConfirmationProps) {
-  return (
-    <Dialog title="Clear sample data" danger onSubmit={onConfirm} onClose={onClose}>
-      <p>
-        Remove the example cars and their rental history to start with
-        an empty fleet?
       </p>
     </Dialog>
   );

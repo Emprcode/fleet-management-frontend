@@ -1,14 +1,7 @@
-import type { ReactNode } from "react";
-import type { Car, Entry, Fleet, FleetAction } from "./fleet";
-
-export interface FleetAppProps {
-  initial: Fleet;
-  now: number;
-}
+import type { Car, Entry, FleetAction } from "./fleet";
 
 export interface AppHeaderProps {
   history: boolean;
-  time: number;
   navigate: (history: boolean) => void;
 }
 
@@ -21,13 +14,11 @@ export interface SearchBoxProps {
 export interface FleetPageProps {
   cars: Car[];
   today: string;
-  sampleNotice: ReactNode;
   onAction: (action: FleetAction, car?: Car) => void;
 }
 
 export interface HistoryPageProps {
   entries: Entry[];
-  sampleNotice: ReactNode;
   onViewFleet: () => void;
 }
 

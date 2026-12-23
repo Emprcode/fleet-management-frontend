@@ -8,7 +8,6 @@ const filters = ["All cars", "Available", "Rented"];
 export function FleetPage({
   cars: allCars,
   today,
-  sampleNotice,
   onAction: open,
 }: FleetPageProps) {
   const [search, setSearch] = useState("");
@@ -37,7 +36,6 @@ export function FleetPage({
       <div className="title">
         <div>
           <h1>My fleet</h1>
-          {sampleNotice}
         </div>
         <button className="primary" onClick={() => open("add")}>
           <Plus size={20} />

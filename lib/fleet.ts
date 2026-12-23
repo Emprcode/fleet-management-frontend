@@ -1,4 +1,4 @@
-import type { CarDetails, Change, Fleet } from "../src/types/fleet";
+import type { CarDetails, Fleet } from "../src/types/fleet";
 export const sydneyDay = (ms = Date.now()) =>
   new Intl.DateTimeFormat("sv-SE", { timeZone: "Australia/Sydney" }).format(ms);
 export const format = (date: string, year = false) =>
@@ -8,7 +8,6 @@ export const format = (date: string, year = false) =>
     year: year ? "numeric" : undefined,
     timeZone: "Australia/Sydney",
   }).format(new Date(date));
-export { createSampleFleet as example } from "./sample-data.ts";
 export class Invalid extends Error {}
 function clean(v: unknown, max: number, label: string) {
   if (v == null) return "";
@@ -39,71 +38,4 @@ export function validateCar(fleet: Fleet, change: Partial<CarDetails>, id?: stri
   )
     throw new Invalid("Select a different photo.");
   return { name, plate, photo };
-}
-
-export function apply(
-  fleet: Fleet,
-  change: Change,
-  now = new Date().toISOString(),
-): Fleet {
-  const { action, id } = change;
-  const next = structuredClone(fleet);
-  if (action === "clear" || action === "add") {
-    if (action === "clear" && !next.sample)
-      throw new Invalid("Only sample data can be cleared.");
-    if (next.sample) {
-      next.sample = false;
-      next.cars = [];
-      next.history = [];
-    }
-    if (action === "clear") return next;
-  }
-  if (action === "edit" || action === "add") {
-    const { name, plate, photo } = validateCar(next, change, id);
-    if (action === "add") {
-      next.cars.unshift({
-        id: crypto.randomUUID(),
-        name,
-        plate,
-        photo,
-        rental: null,
-      });
-      return next;
-    }
-    const c = next.cars.find((c) => c.id === id);
-    if (!c) throw new Invalid("Car not found.");
-    Object.assign(c, { name, plate, photo });
-    return next;
-  }
-  const c = next.cars.find((c) => c.id === id);
-  if (!c) throw new Invalid("Car not found.");
-  if (action === "delete") {
-    if (c.rental) throw new Invalid("Return this car before deleting it.");
-    next.cars = next.cars.filter((x) => x.id !== id);
-  } else if (action === "rent" || action === "update") {
-    if ((action === "rent") === Boolean(c.rental))
-      throw new Invalid("This rental status has changed.");
-    const renter = clean(change.renter, 80, "renter name"),
-      due = clean(change.due, 10, "return date");
-    const start = c.rental?.start || now;
-    if (
-      due &&
-      (!/^\d{4}-\d\d-\d\d$/.test(due) ||
-        !Number.isFinite(Date.parse(due)) ||
-        new Date(due).toISOString().slice(0, 10) !== due ||
-        due < sydneyDay(Date.parse(start)))
-    )
-      throw new Invalid("Return date must be on or after the rental start.");
-    c.rental = { renter, due, start };
-  } else if (action === "return") {
-    if (!c.rental) throw new Invalid("This car is already available.");
-    next.history.unshift({
-      ...c.rental,
-      plate: c.plate,
-      name: c.name,
-      end: now,
-    });
-    c.rental = null;
-  } else throw new Invalid("Unknown action.");
-  return next;
 }

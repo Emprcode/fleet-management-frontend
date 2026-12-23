@@ -7,7 +7,6 @@ import { format } from "../../lib/fleet";
 import { Plate } from "../components/car-details";
 export function HistoryPage({
   entries,
-  sampleNotice,
   onViewFleet,
 }: HistoryPageProps) {
   const [search, setSearch] = useState("");
@@ -21,7 +20,6 @@ export function HistoryPage({
       <div className="title">
         <div>
           <h1>Rental history</h1>
-          {sampleNotice}
         </div>
       </div>
       <>

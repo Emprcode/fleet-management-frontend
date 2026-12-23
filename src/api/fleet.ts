@@ -1,14 +1,35 @@
 import { isAxiosError } from "axios";
-import type { Car, Fleet } from "../types/fleet";
-import type { CarResponse, CarInput } from "../types/api";
+import type { Car, Entry, Fleet } from "../types/fleet";
+import type { CarResponse, CarInput, FleetResponse } from "../types/api";
 import { api } from "./client";
 
-// Proposed contract for fetching the fleet.
-// Adjust paths and response mapping to match your backend before enabling.
-export const getFleet = async (signal?: AbortSignal): Promise<Fleet> => {
-  const { data } = await api.get<Fleet>("/fleet", { signal });
-  return data;
-};
+export async function getFleet(signal?: AbortSignal): Promise<Fleet> {
+  const { data } = await api.get<FleetResponse>("/fleet", { signal });
+  if (data.status !== "success" || !Array.isArray(data.data)) {
+    throw new Error("Invalid fleet response.");
+  }
+
+  const history: Entry[] = [];
+  const cars = data.data.map(({ id, name, plate, photo, rentals }) => {
+    const car: Car = { id, name, plate, photo: photo ?? "", rental: null };
+    for (const record of rentals) {
+      const rental = {
+        id: record.id,
+        renter: record.renter,
+        start: record.startDate,
+        due: record.dueDate?.slice(0, 10) ?? "",
+      };
+      if (record.endDate) {
+        history.push({ ...rental, name, plate, end: record.endDate });
+      } else {
+        car.rental = rental;
+      }
+    }
+    return car;
+  });
+  history.sort((a, b) => b.end.localeCompare(a.end));
+  return { cars, history };
+}
 
 export const addFleet = async (car: CarInput): Promise<Car> => {
   const { data } = await api.post<CarResponse>("/fleet", car);
@@ -45,8 +66,3 @@ export async function deleteCar(carId: string): Promise<void> {
     throw error;
   }
 }
-
-export const clearSampleData = async (): Promise<Fleet> => {
-  const { data } = await api.delete<Fleet>("/fleet/samples");
-  return data;
-};

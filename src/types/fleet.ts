@@ -4,6 +4,7 @@ export interface RentalInput {
 }
 
 export interface Rental extends RentalInput {
+  id: string;
   start: string;
 }
 
@@ -25,26 +26,11 @@ export interface Entry extends Rental {
 }
 
 export interface Fleet {
-  sample: boolean;
   cars: Car[];
   history: Entry[];
-  version: string;
 }
 
-export type FleetAction = "add" | "edit" | "rent" | "return" | "update" | "delete" | "clear";
-
-export interface Change extends Partial<CarDetails>, Partial<RentalInput> {
-  action: FleetAction;
-  id?: string;
-}
-
-export interface SampleCar extends CarDetails {
-  rental?: {
-    renter: string;
-    startedDaysAgo: number;
-    dueInDays: number;
-  };
-}
+export type FleetAction = "add" | "edit" | "rent" | "return" | "update" | "delete";
 
 export interface SearchRecord {
   name: string;
