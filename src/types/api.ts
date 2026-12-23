@@ -11,3 +11,13 @@ export interface CreateRental {
 }
 
 export type UpdateRental = Omit<CreateRental, "carId">;
+
+export interface CarResponse {
+  status: "success";
+  data: {
+    id: string;
+    name: string;
+    plate: string;
+    photo: string | null;
+  };
+}

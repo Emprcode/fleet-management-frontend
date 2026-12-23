@@ -1,9 +1,11 @@
 import type { Change, Fleet } from "../types/fleet";
 import { useState, useEffect } from "react";
-import { apply } from "../../lib/fleet";
+import { addFleet, updateCar, deleteCar } from "../api/fleet";
+import type { CarInput } from "../types/api";
+import { apply, validateCar } from "../../lib/fleet";
 // API integration: enable these imports and blocks when the backend is ready.
-// import type { CarInput, CreateRental } from "../types/api";
-// import { getFleet, addFleet, updateCar, deleteCar, clearSampleData } from "../api/fleet";
+// import type { CreateRental } from "../types/api";
+// import { getFleet, clearSampleData } from "../api/fleet";
 // import { createRental, updateRental, returnRental } from "../api/rentals";
 const success = {
   add: "Car added",
@@ -53,30 +55,45 @@ useEffect(() => {
     setTime(Date.now());
     setMessage(success[change.action]);
   }
+
+  async function handleAddCar(input: CarInput) {
+    const base = fleet.sample ? apply(fleet, { action: "clear" }) : fleet;
+    const details = validateCar(base, input);
+    const saved = await addFleet(details);
+    setFleet({ ...base, cars: [saved, ...base.cars] });
+    setTime(Date.now());
+    setMessage(success.add);
+  }
+
+  async function handleUpdateCar(carId: string, input: CarInput) {
+    if (fleet.sample) {
+      save({ action: "edit", id: carId, ...input });
+      return;
+    }
+
+    const details = validateCar(fleet, input, carId);
+    const updated = await updateCar(carId, details);
+    setFleet((current) => ({
+      ...current,
+      cars: current.cars.map((car) =>
+        car.id === carId ? { ...car, ...updated } : car,
+      ),
+    }));
+    setTime(Date.now());
+    setMessage(success.edit);
+  }
+
+  async function handleDeleteCar(carId: string) {
+    const updated = apply(fleet, { action: "delete", id: carId });
+    if (!fleet.sample) await deleteCar(carId);
+    setFleet(updated);
+    setTime(Date.now());
+    setMessage(success.delete);
+  }
+
   /* API event handlers: enable and return these when connecting your events.
 Each handler calls one API function. Await it in the event before closing a form,
 and catch request errors there to keep the form open.
-
-const handleAddCar = (car: CarInput) => {
-  const updated = await addFleet(car);
-  setFleet(updated);
-  setTime(Date.now());
-  setMessage("Car added");
-}
-
-const handleUpdateCar = (carId: string, car: CarInput) => {
-  const updated = await updateCar(carId, car);
-  setFleet(updated);
-  setTime(Date.now());
-  setMessage("Car updated");
-}
-
-const handleDeleteCar = (carId: string) => {
-  const updated = await deleteCar(carId);
-  setFleet(updated);
-  setTime(Date.now());
-  setMessage("Car deleted");
-}
 
 const handleClearSamples = () => {
   const updated = await clearSampleData();
@@ -107,7 +124,7 @@ const handleReturnRental = (carId: string) => {
 }
 
 // Add these handlers to the hook return value:
-// handleAddCar, handleUpdateCar, handleDeleteCar, handleClearSamples, handleCreateRental, handleUpdateRental, handleReturnRental
+// handleClearSamples, handleCreateRental, handleUpdateRental, handleReturnRental
 */
-  return { fleet, time, message, save };
+  return { fleet, time, message, save, handleAddCar, handleUpdateCar, handleDeleteCar };
 }

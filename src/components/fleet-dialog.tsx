@@ -33,7 +33,7 @@ export function FleetDialog({ car: current, sample, onSave, onClose }: FleetDial
   const [error, setError] = useState("");
   const file = useRef<HTMLInputElement>(null);
 
-  function saveCar(fields: FormData) {
+  const saveCar = (fields: FormData) => {
     return onSave({
       name: String(fields.get("name") ?? ""),
       plate: String(fields.get("plate") ?? ""),
@@ -130,25 +130,6 @@ export function FleetDialog({ car: current, sample, onSave, onClose }: FleetDial
           </button>
         )}
       </div>
-      <details>
-        <summary>
-          Choose a stock image <ChevronDown size={16} />
-        </summary>
-        <div className="stock">
-          {sampleCars.map(({ name: s, photo: stockPhoto }) => (
-            <button
-              type="button"
-              title={s}
-              aria-label={s}
-              key={s}
-              aria-pressed={photo === stockPhoto}
-              onClick={() => setPhoto(stockPhoto)}
-            >
-              <Picture photo={stockPhoto} />
-            </button>
-          ))}
-        </div>
-      </details>
       {error && <p role="alert" className="warning">{error}</p>}
     </Dialog>
   );

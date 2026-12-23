@@ -12,7 +12,7 @@ import { HistoryPage } from "./pages/history-page";
 import { useFleet } from "./hooks/use-fleet";
 
 export const FleetApp = ({ initial, now }: FleetAppProps) => {
-  const { fleet, time, message, save } = useFleet(initial, now);
+  const { fleet, time, message, save, handleAddCar, handleUpdateCar, handleDeleteCar } = useFleet(initial, now);
   const [history, setHistory] = useState(false);
   const [modal, setModal] = useState<Modal | null>(null);
   const today = sydneyDay(time);
@@ -25,7 +25,7 @@ export const FleetApp = ({ initial, now }: FleetAppProps) => {
 
   function saveChange(change: Change) {
     save(change);
-    if (change.action === "add" || change.action === "clear") setHistory(false);
+    if (change.action === "clear") setHistory(false);
   }
 
   const sampleNotice = fleet.sample ? (
@@ -60,11 +60,14 @@ export const FleetApp = ({ initial, now }: FleetAppProps) => {
           {message}
         </div>
       )}
-      {(modal?.action === "add" || modal?.action === "edit") && (
+      {modal?.action === "add" && (
+        <FleetDialog sample={fleet.sample} onSave={handleAddCar} onClose={close} />
+      )}
+      {modal?.action === "edit" && modal.car && (
         <FleetDialog
           car={modal.car}
           sample={fleet.sample}
-          onSave={(input) => saveChange({ action: modal.action, id: modal.car?.id, ...input })}
+          onSave={handleUpdateCar.bind(null, modal.car.id)}
           onClose={close}
         />
       )}
@@ -86,7 +89,7 @@ export const FleetApp = ({ initial, now }: FleetAppProps) => {
       {modal?.action === "delete" && modal.car && (
         <DeleteCarDialog
           car={modal.car}
-          onConfirm={() => saveChange({ action: "delete", id: modal.car?.id })}
+          onConfirm={handleDeleteCar.bind(null, modal.car.id)}
           onClose={close}
         />
       )}

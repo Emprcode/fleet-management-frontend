@@ -1,4 +1,4 @@
-import type { Change, Fleet } from "../src/types/fleet";
+import type { CarDetails, Change, Fleet } from "../src/types/fleet";
 export const sydneyDay = (ms = Date.now()) =>
   new Intl.DateTimeFormat("sv-SE", { timeZone: "Australia/Sydney" }).format(ms);
 export const format = (date: string, year = false) =>
@@ -17,6 +17,30 @@ function clean(v: unknown, max: number, label: string) {
   return v.trim().replace(/\s+/g, " ");
 }
 export const regoKey = (s: string) => s.toUpperCase().replace(/[\s-]/g, "");
+
+export function validateCar(fleet: Fleet, change: Partial<CarDetails>, id?: string): CarDetails {
+  const name = clean(change.name, 60, "car name"),
+    plate = clean(change.plate, 15, "registration").toUpperCase();
+  const photo = clean(change.photo, 400000, "photo");
+  if (!name || !regoKey(plate) || !/^[A-Z0-9 -]+$/.test(plate))
+    throw new Invalid("Enter a car name and a valid registration.");
+  if (
+    fleet.cars.some(
+      (c) =>
+        c.id !== id &&
+        regoKey(c.plate) === regoKey(plate),
+    )
+  )
+    throw new Invalid("That registration is already in your fleet.");
+  if (
+    photo &&
+    !/^[0-5]$/.test(photo) &&
+    !/^data:image\/jpeg;base64,\/9j\/[a-zA-Z0-9+/]+=*$/.test(photo)
+  )
+    throw new Invalid("Select a different photo.");
+  return { name, plate, photo };
+}
+
 export function apply(
   fleet: Fleet,
   change: Change,
@@ -35,25 +59,7 @@ export function apply(
     if (action === "clear") return next;
   }
   if (action === "edit" || action === "add") {
-    const name = clean(change.name, 60, "car name"),
-      plate = clean(change.plate, 15, "registration").toUpperCase();
-    const photo = clean(change.photo, 400000, "photo");
-    if (!name || !regoKey(plate) || !/^[A-Z0-9 -]+$/.test(plate))
-      throw new Invalid("Enter a car name and a valid registration.");
-    if (
-      next.cars.some(
-        (c) =>
-          (action === "add" || c.id !== id) &&
-          regoKey(c.plate) === regoKey(plate),
-      )
-    )
-      throw new Invalid("That registration is already in your fleet.");
-    if (
-      photo &&
-      !/^[0-5]$/.test(photo) &&
-      !/^data:image\/jpeg;base64,\/9j\/[a-zA-Z0-9+/]+=*$/.test(photo)
-    )
-      throw new Invalid("Select a different photo.");
+    const { name, plate, photo } = validateCar(next, change, id);
     if (action === "add") {
       next.cars.unshift({
         id: crypto.randomUUID(),
